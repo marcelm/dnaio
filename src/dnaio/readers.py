@@ -121,6 +121,9 @@ class FastaReader(BinaryFileReader, SingleEndReader):
                 seq = []
             elif line and line[0] == "#":
                 continue
+            elif line[0] == ";" and name is None:
+                # Comment lines before the first record (original Pearson FASTA)
+                continue
             elif name is not None:
                 seq.append(line)
             else:

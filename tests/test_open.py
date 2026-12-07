@@ -183,6 +183,15 @@ def test_detect_compressed_fastq_from_content() -> None:
     assert record.name == "prefix:1_13_573/1"
 
 
+def test_detect_fasta_with_leading_semicolon_comment_from_content(tmp_path) -> None:
+    path = tmp_path / "missingextension"
+    path.write_text(";a comment\n>r1\nACGT\n")
+    with dnaio.open(path) as f:
+        assert isinstance(f, dnaio.FastaReader)
+        records = list(f)
+    assert records == [dnaio.SequenceRecord("r1", "ACGT")]
+
+
 def test_detect_bam_from_content() -> None:
     with dnaio.open("tests/data/simplebamnoextension") as f:
         record = next(iter(f))
