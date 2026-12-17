@@ -44,6 +44,13 @@ def test_fasta_head_with_comment():
     assert _fasta_head(b"#\n>3\n5\n>") == 7
 
 
+def test_fasta_head_with_semicolon_comment():
+    assert _fasta_head(b";") == 0
+    assert _fasta_head(b";\n") == 0
+    assert _fasta_head(b";\n>") == 2
+    assert _fasta_head(b";\n>3\n5\n>") == 7
+
+
 def test_bam_head():
     assert _bam_head(struct.pack("<Ix", 32)) == 0
     assert _bam_head(struct.pack("<I32x", 32)) == 36
@@ -168,6 +175,13 @@ def test_read_chunks():
         # Buffer too small
         with raises(OverflowError):
             list(read_chunks(BytesIO(data), buffer_size=4))
+
+
+def test_read_chunks_fasta_with_leading_semicolon_comment():
+    data = b";a comment\n>r1\nACG\n>r2\nTTT\n"
+    chunks = [m.tobytes() for m in read_chunks(BytesIO(data))]
+    assert b"".join(chunks) == data
+    assert chunks[0].startswith(b";a comment\n>r1\n")
 
 
 def test_read_chunks_empty():

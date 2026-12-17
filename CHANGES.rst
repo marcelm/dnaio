@@ -2,6 +2,13 @@
 Changelog
 =========
 
+development version
+-------------------
+
+* FASTA files may now start with comment lines beginning with ``;``
+  (as in the original Pearson FASTA format). Like ``#`` lines, they are
+  skipped, but only before the first record.
+
 v1.2.5 (2026-11-05)
 -------------------
 

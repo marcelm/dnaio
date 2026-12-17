@@ -136,7 +136,7 @@ def _detect_format_from_content(file: BinaryIO) -> str | None:
     if magic.startswith(b"@") or magic == b"":
         # Pretend FASTQ for empty input
         return "fastq"
-    elif magic.startswith((b">", b"#")):
+    elif magic.startswith((b">", b"#", b";")):
         # Some FASTA variants allow comments
         return "fasta"
     elif magic == b"BAM\1":

@@ -69,6 +69,25 @@ class TestFastaReader:
         reads = list(FastaReader(fasta))
         assert reads == simple_fasta
 
+    def test_with_leading_semicolon_comments(self) -> None:
+        # Pearson-style comment lines before the first record
+        fasta = BytesIO(dedent("""
+            ;a comment
+            ;another one
+
+            >first_sequence
+            SEQUENCE1
+            >second_sequence
+            SEQUENCE2
+            """).encode())
+        reads = list(FastaReader(fasta))
+        assert reads == simple_fasta
+
+    def test_semicolon_after_first_record_is_not_skipped(self) -> None:
+        fasta = BytesIO(b">first_sequence\nSEQUENCE1\n;not a comment\n")
+        reads = list(FastaReader(fasta, keep_linebreaks=True))
+        assert reads[0].sequence == "SEQUENCE1\n;not a comment"
+
     def test_wrong_format(self) -> None:
         fasta = BytesIO(dedent("""# a comment
             # another one

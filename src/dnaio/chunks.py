@@ -25,7 +25,7 @@ def _fasta_head(buf: bytes | bytearray, end: int | None = None) -> int:
     pos = buf.rfind(b"\n>", 0, end)
     if pos != -1:
         return pos + 1
-    if buf[0:1] == b">" or buf[0:1] == b"#":
+    if buf[0:1] in (b">", b"#", b";"):
         return 0
     if len(buf) == 0:
         return 0
@@ -101,7 +101,7 @@ def read_chunks(
     Raises:
          ValueError: A FASTQ record was encountered that is larger than *buffer_size*.
          UnknownFileFormat: The file format could not be detected
-           (the first byte must be "@", ">" or "#")
+           (the first byte must be "@", ">", "#" or ";")
     """
     # This buffer is re-used in each iteration.
     buf = bytearray(buffer_size)
@@ -115,7 +115,7 @@ def read_chunks(
     assert start == 4
     if buf[0:1] == b"@":
         head = _fastq_head
-    elif buf[0:1] == b"#" or buf[0:1] == b">":
+    elif buf[0:1] in (b">", b"#", b";"):
         head = _fasta_head
     elif buf[0:4] == b"BAM\x01":
         head = _bam_head
